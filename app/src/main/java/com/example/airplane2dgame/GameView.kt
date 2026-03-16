@@ -529,8 +529,8 @@ class GameView(context: Context, private val difficulty: Int) :
         // HP bar
         val barW = 200f
         val barH = 22f
-        val barX = W - barW - 20f
-        val barY = 14f
+        val barX = W - barW - 50f
+        val barY = 30f
         val ratio = playerHp.toFloat() / cfg.playerHp.toFloat()
         val barColor = when {
             ratio > 0.6f -> Color.rgb(60, 200, 60)
