@@ -12,7 +12,8 @@ class GameView(context: Context, private val difficulty: Int) :
     SurfaceView(context), Runnable, SurfaceHolder.Callback {
 
     // ─── State ───────────────────────────────────────────────────────────
-    enum class State { RUNNING, GAME_OVER }
+    enum class State { RUNNING, GAME_OVER, VICTORY }
+    private val totalDistance = 8000f
     private var state = State.RUNNING
 
     // ─── Thread ──────────────────────────────────────────────────────────
@@ -85,6 +86,7 @@ class GameView(context: Context, private val difficulty: Int) :
     // ─── Misc ────────────────────────────────────────────────────────────
     private var kills = 0
     private var frame = 0
+    private var distanceTraveled = 0f
     private var isTouching = false
     private var lastTouchY = 0f
     private var touchDeltaY = 0f
@@ -124,6 +126,7 @@ class GameView(context: Context, private val difficulty: Int) :
         fireTimer = 0
         kills = 0
         frame = 0
+        distanceTraveled = 0f
         isTouching = false
         touchDeltaY = 0f
         state = State.RUNNING
@@ -161,6 +164,11 @@ class GameView(context: Context, private val difficulty: Int) :
     private fun update() {
         if (H < 100f) return  // Dimensions not ready yet
         frame++
+        distanceTraveled = (distanceTraveled + cfg.bgSpeed).coerceAtMost(totalDistance)
+        if (distanceTraveled >= totalDistance) {
+            state = State.VICTORY
+            return
+        }
 
         // Player Y movement (relative control)
         if (isTouching) {
@@ -375,6 +383,32 @@ class GameView(context: Context, private val difficulty: Int) :
             canvas.drawText("Tap anywhere to return to menu", W / 2, H / 2 + 220f, paint)
             paint.clearShadowLayer()
         }
+
+        // Victory overlay
+        if (state == State.VICTORY) {
+            paint.color = Color.argb(170, 0, 0, 0)
+            canvas.drawRect(0f, 0f, W, H, paint)
+
+            paint.style = Paint.Style.FILL
+            paint.textAlign = Paint.Align.CENTER
+            paint.setShadowLayer(6f, 2f, 2f, Color.BLACK)
+
+            paint.color = Color.rgb(255, 220, 50)
+            paint.textSize = H * 0.1f
+            canvas.drawText("YOU MADE IT!", W / 2, H / 2 - 150f, paint)
+
+            val seconds = frame / 60
+            val timeStr = "%d:%02d".format(seconds / 60, seconds % 60)
+            paint.color = Color.WHITE
+            paint.textSize = H * 0.065f
+            canvas.drawText("✈ $kills  shot down", W / 2, H / 2, paint)
+            canvas.drawText("⏱ $timeStr  survived", W / 2, H / 2 + 110f, paint)
+
+            paint.textSize = H * 0.04f
+            paint.color = Color.LTGRAY
+            canvas.drawText("Tap anywhere to return to menu", W / 2, H / 2 + 220f, paint)
+            paint.clearShadowLayer()
+        }
     }
 
     private fun renderPlayer(canvas: Canvas) {
@@ -556,6 +590,28 @@ class GameView(context: Context, private val difficulty: Int) :
         paint.color = Color.WHITE
         canvas.drawText("$playerHp / ${cfg.playerHp}", barX - 10f, barY + barH - 3f, paint)
 
+        // Progress bar (top center)
+        val progW = W * 0.4f
+        val progH = 16f
+        val progX = (W - progW) / 2f
+        val progY = 18f
+        val progress = distanceTraveled / totalDistance
+        paint.color = Color.argb(150, 30, 30, 30)
+        canvas.drawRoundRect(progX, progY, progX + progW, progY + progH, 8f, 8f, paint)
+        paint.color = Color.rgb(80, 200, 120)
+        canvas.drawRoundRect(progX, progY, progX + progW * progress, progY + progH, 8f, 8f, paint)
+        paint.color = Color.argb(180, 255, 255, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        canvas.drawRoundRect(progX, progY, progX + progW, progY + progH, 8f, 8f, paint)
+        paint.style = Paint.Style.FILL
+        paint.strokeWidth = 1f
+        // Airplane icon at the end of the bar
+        paint.color = Color.WHITE
+        paint.textSize = progH * 1.2f
+        paint.textAlign = Paint.Align.LEFT
+        canvas.drawText("✈", progX + progW * progress - 6f, progY + progH - 1f, paint)
+
         // Difficulty label (bottom right)
         val labels = arrayOf("EASY", "NORMAL", "HARD", "INSANE")
         val colors = intArrayOf(
@@ -578,7 +634,7 @@ class GameView(context: Context, private val difficulty: Int) :
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.action and MotionEvent.ACTION_MASK) {
             MotionEvent.ACTION_DOWN -> {
-                if (state == State.GAME_OVER) {
+                if (state == State.GAME_OVER || state == State.VICTORY) {
                     (context as? GameActivity)?.finish()
                     return true
                 }
