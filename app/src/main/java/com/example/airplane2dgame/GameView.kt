@@ -86,7 +86,8 @@ class GameView(context: Context, private val difficulty: Int) :
     private var kills = 0
     private var frame = 0
     private var isTouching = false
-    private var touchY = 0f
+    private var lastTouchY = 0f
+    private var touchDeltaY = 0f
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -123,6 +124,8 @@ class GameView(context: Context, private val difficulty: Int) :
         fireTimer = 0
         kills = 0
         frame = 0
+        isTouching = false
+        touchDeltaY = 0f
         state = State.RUNNING
 
         bullets.clear(); enemies.clear(); turrets.clear()
@@ -159,9 +162,13 @@ class GameView(context: Context, private val difficulty: Int) :
         if (H < 100f) return  // Dimensions not ready yet
         frame++
 
-        // Player Y movement (smooth follow)
-        if (isTouching) pyTarget = touchY
-        py += (pyTarget - py) * 0.1f
+        // Player Y movement (relative control)
+        if (isTouching) {
+            pyTarget += touchDeltaY
+            touchDeltaY = 0f
+        }
+        pyTarget = pyTarget.coerceIn(40f, H - GROUND - 40f)
+        py += (pyTarget - py) * 0.15f
         py = py.coerceIn(40f, H - GROUND - 40f)
         if (playerInv > 0) playerInv--
 
@@ -576,11 +583,18 @@ class GameView(context: Context, private val difficulty: Int) :
                     return true
                 }
                 isTouching = true
-                touchY = event.y
+                lastTouchY = event.y
+                touchDeltaY = 0f
             }
-            MotionEvent.ACTION_MOVE  -> touchY = event.y
+            MotionEvent.ACTION_MOVE -> {
+                touchDeltaY = event.y - lastTouchY
+                lastTouchY = event.y
+            }
             MotionEvent.ACTION_UP,
-            MotionEvent.ACTION_CANCEL -> isTouching = false
+            MotionEvent.ACTION_CANCEL -> {
+                isTouching = false
+                touchDeltaY = 0f
+            }
         }
         return true
     }
