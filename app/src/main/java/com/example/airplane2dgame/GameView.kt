@@ -27,18 +27,21 @@ class GameView(context: Context, private val difficulty: Int) :
 
     // ─── Difficulty config ───────────────────────────────────────────────
     private data class Cfg(
-        val spawnEvery: Int,
+        val spawnEvery: Int,       // кадров между спавном врагов
+        val maxEnemies: Int,       // макс. врагов на экране одновременно
         val eSpeed: Float,
         val eBulletSpd: Float,
+        val enemyFireCooldown: Int, // мин. кадров между выстрелами врага
+        val turretFireCooldown: Int,// мин. кадров между выстрелами турели
         val playerHp: Int,
         val bgSpeed: Float,
         val fireRate: Int
     )
     private val cfg = when (difficulty) {
-        0    -> Cfg(spawnEvery = 120, eSpeed = 3f,  eBulletSpd = 5f,  playerHp = 5, bgSpeed = 2f, fireRate = 18)
-        1    -> Cfg(spawnEvery = 80,  eSpeed = 5f,  eBulletSpd = 7f,  playerHp = 3, bgSpeed = 3f, fireRate = 20)
-        2    -> Cfg(spawnEvery = 50,  eSpeed = 7f,  eBulletSpd = 9f,  playerHp = 2, bgSpeed = 4f, fireRate = 24)
-        else -> Cfg(spawnEvery = 25,  eSpeed = 10f, eBulletSpd = 13f, playerHp = 1, bgSpeed = 6f, fireRate = 28)
+        0    -> Cfg(spawnEvery = 210, maxEnemies = 3,  eSpeed = 2f,  eBulletSpd = 3.5f, enemyFireCooldown = 150, turretFireCooldown = 200, playerHp = 8, bgSpeed = 1.5f, fireRate = 18)
+        1    -> Cfg(spawnEvery = 150, maxEnemies = 4,  eSpeed = 4f,  eBulletSpd = 5.5f, enemyFireCooldown = 110, turretFireCooldown = 150, playerHp = 5, bgSpeed = 2.5f, fireRate = 20)
+        2    -> Cfg(spawnEvery = 100, maxEnemies = 6,  eSpeed = 6f,  eBulletSpd = 8f,   enemyFireCooldown = 80,  turretFireCooldown = 110, playerHp = 3, bgSpeed = 3.5f, fireRate = 24)
+        else -> Cfg(spawnEvery = 55,  maxEnemies = 10, eSpeed = 9f,  eBulletSpd = 11f,  enemyFireCooldown = 50,  turretFireCooldown = 70,  playerHp = 2, bgSpeed = 5f,   fireRate = 28)
     }
 
     // ─── Game object classes ─────────────────────────────────────────────
@@ -54,7 +57,7 @@ class GameView(context: Context, private val difficulty: Int) :
     private inner class Turret(
         var x: Float,
         var angle: Float = (-PI / 2).toFloat(),
-        var fireTimer: Int = Random.nextInt(80, 140)
+        var fireTimer: Int = Random.nextInt(100, 180)
     )
 
     private inner class Explosion(var x: Float, var y: Float, var r: Float = 10f, var alpha: Int = 255)
@@ -184,11 +187,11 @@ class GameView(context: Context, private val difficulty: Int) :
         }
 
         // Spawn enemy planes
-        if (frame % cfg.spawnEvery == 0) {
+        if (frame % cfg.spawnEvery == 0 && enemies.size < cfg.maxEnemies) {
             val y = 60f + Random.nextFloat() * (H - GROUND - 120f)
             val heavy = difficulty >= 2 && Random.nextFloat() < 0.35f
             val hp = if (heavy) 3 else 1
-            enemies.add(Enemy(W + 80f, y, hp, hp, Random.nextInt(60, 100), heavy))
+            enemies.add(Enemy(W + 80f, y, hp, hp, Random.nextInt(cfg.enemyFireCooldown, cfg.enemyFireCooldown + 60), heavy))
         }
 
         // Spawn turrets
@@ -201,7 +204,7 @@ class GameView(context: Context, private val difficulty: Int) :
         enemies.forEach { e ->
             e.x -= cfg.eSpeed
             if (--e.fireTimer <= 0) {
-                e.fireTimer = 60 + Random.nextInt(50)
+                e.fireTimer = cfg.enemyFireCooldown + Random.nextInt(60)
                 val dx = px - e.x; val dy = py - e.y
                 val d = hypot(dx, dy).coerceAtLeast(1f)
                 newBullets.add(Bullet(e.x - 20f, e.y, dx / d * cfg.eBulletSpd, dy / d * cfg.eBulletSpd, false))
@@ -219,7 +222,7 @@ class GameView(context: Context, private val difficulty: Int) :
             while (da < -PI) da += (2 * PI).toFloat()
             t.angle += da * 0.05f
             if (--t.fireTimer <= 0) {
-                t.fireTimer = 90 + Random.nextInt(60)
+                t.fireTimer = cfg.turretFireCooldown + Random.nextInt(60)
                 newBullets.add(Bullet(
                     t.x, H - GROUND - 12f,
                     cos(t.angle) * cfg.eBulletSpd,
