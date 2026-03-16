@@ -39,9 +39,9 @@ class GameView(context: Context, private val difficulty: Int) :
     )
     private val cfg = when (difficulty) {
         0    -> Cfg(spawnEvery = 210, maxEnemies = 3,  eSpeed = 2f,  eBulletSpd = 3.5f, enemyFireCooldown = 150, turretFireCooldown = 200, playerHp = 8, bgSpeed = 1.5f, fireRate = 18)
-        1    -> Cfg(spawnEvery = 150, maxEnemies = 4,  eSpeed = 4f,  eBulletSpd = 5.5f, enemyFireCooldown = 110, turretFireCooldown = 150, playerHp = 5, bgSpeed = 2.5f, fireRate = 20)
-        2    -> Cfg(spawnEvery = 100, maxEnemies = 6,  eSpeed = 6f,  eBulletSpd = 8f,   enemyFireCooldown = 80,  turretFireCooldown = 110, playerHp = 3, bgSpeed = 3.5f, fireRate = 24)
-        else -> Cfg(spawnEvery = 55,  maxEnemies = 10, eSpeed = 9f,  eBulletSpd = 11f,  enemyFireCooldown = 50,  turretFireCooldown = 70,  playerHp = 2, bgSpeed = 5f,   fireRate = 28)
+        1    -> Cfg(spawnEvery = 150, maxEnemies = 4,  eSpeed = 4f,  eBulletSpd = 5.5f, enemyFireCooldown = 110, turretFireCooldown = 150, playerHp = 8, bgSpeed = 2.5f, fireRate = 20)
+        2    -> Cfg(spawnEvery = 100, maxEnemies = 6,  eSpeed = 6f,  eBulletSpd = 8f,   enemyFireCooldown = 80,  turretFireCooldown = 110, playerHp = 8, bgSpeed = 3.5f, fireRate = 24)
+        else -> Cfg(spawnEvery = 55,  maxEnemies = 10, eSpeed = 9f,  eBulletSpd = 11f,  enemyFireCooldown = 50,  turretFireCooldown = 70,  playerHp = 8, bgSpeed = 5f,   fireRate = 28)
     }
 
     // ─── Game object classes ─────────────────────────────────────────────
@@ -83,7 +83,7 @@ class GameView(context: Context, private val difficulty: Int) :
     private var fireTimer = 0
 
     // ─── Misc ────────────────────────────────────────────────────────────
-    private var score = 0
+    private var kills = 0
     private var frame = 0
     private var isTouching = false
     private var touchY = 0f
@@ -121,7 +121,7 @@ class GameView(context: Context, private val difficulty: Int) :
         playerHp = cfg.playerHp
         playerInv = 0
         fireTimer = 0
-        score = 0
+        kills = 0
         frame = 0
         state = State.RUNNING
 
@@ -158,7 +158,6 @@ class GameView(context: Context, private val difficulty: Int) :
     private fun update() {
         if (H < 100f) return  // Dimensions not ready yet
         frame++
-        if (frame % 60 == 0) score++
 
         // Player Y movement (smooth follow)
         if (isTouching) pyTarget = touchY
@@ -246,7 +245,7 @@ class GameView(context: Context, private val difficulty: Int) :
                     deadBullets.add(b)
                     if (--e.hp <= 0) {
                         deadEnemies.add(e)
-                        score += if (e.heavy) 20 else 10
+                        kills++
                         explosions.add(Explosion(e.x, e.y))
                     }
                     break
@@ -356,14 +355,17 @@ class GameView(context: Context, private val difficulty: Int) :
             paint.setShadowLayer(6f, 2f, 2f, Color.BLACK)
 
             paint.textSize = H * 0.1f
-            canvas.drawText("GAME OVER", W / 2, H / 2 - 50f, paint)
+            canvas.drawText("GAME OVER", W / 2, H / 2 - 150f, paint)
 
+            val seconds = frame / 60
+            val timeStr = "%d:%02d".format(seconds / 60, seconds % 60)
             paint.textSize = H * 0.065f
-            canvas.drawText("Score: $score", W / 2, H / 2 + 30f, paint)
+            canvas.drawText("✈ $kills  shot down", W / 2, H / 2, paint)
+            canvas.drawText("⏱ $timeStr  survived", W / 2, H / 2 + 110f, paint)
 
             paint.textSize = H * 0.04f
             paint.color = Color.LTGRAY
-            canvas.drawText("Tap anywhere to return to menu", W / 2, H / 2 + 100f, paint)
+            canvas.drawText("Tap anywhere to return to menu", W / 2, H / 2 + 220f, paint)
             paint.clearShadowLayer()
         }
     }
@@ -511,8 +513,11 @@ class GameView(context: Context, private val difficulty: Int) :
 
         // Score
         paint.color = Color.WHITE
+        val seconds = frame / 60
+        val timeStr = "%d:%02d".format(seconds / 60, seconds % 60)
         paint.textSize = H * 0.055f
-        canvas.drawText("Score: $score", 24f, H * 0.06f, paint)
+        canvas.drawText("✈ $kills", 24f, H * 0.06f, paint)
+        canvas.drawText("⏱ $timeStr", 24f, H * 0.115f, paint)
 
         // HP bar
         val barW = 200f
