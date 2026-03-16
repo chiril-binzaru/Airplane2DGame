@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#0d1b2a"
+    android:padding="40dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="✈"
+        android:textSize="64sp"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="BATTLEFIELD"
+        android:textSize="48sp"
+        android:textColor="#64b5f6"
+        android:textStyle="bold"
+        android:letterSpacing="0.12"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Cross the battlefield — choose difficulty"
+        android:textSize="16sp"
+        android:textColor="#607d8b"
+        android:layout_marginBottom="48dp"/>
+
+    <Button
+        android:id="@+id/btnEasy"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:text="EASY"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#1b5e20"
+        android:layout_marginBottom="14dp"/>
+
+    <Button
+        android:id="@+id/btnNormal"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:text="NORMAL"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#e65100"
+        android:layout_marginBottom="14dp"/>
+
+    <Button
+        android:id="@+id/btnHard"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:text="HARD"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#b71c1c"
+        android:layout_marginBottom="14dp"/>
+
+    <Button
+        android:id="@+id/btnInsane"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:text="⚡ INSANE"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#4a148c"/>
+
+</LinearLayout>
