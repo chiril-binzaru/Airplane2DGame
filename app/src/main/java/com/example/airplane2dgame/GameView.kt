@@ -511,11 +511,35 @@ class GameView(context: Context, private val difficulty: Int) :
         paint.textSize = H * 0.055f
         canvas.drawText("Score: $score", 24f, H * 0.06f, paint)
 
-        // HP circles
-        for (i in 0 until cfg.playerHp) {
-            paint.color = if (i < playerHp) Color.rgb(220, 40, 40) else Color.rgb(60, 60, 60)
-            canvas.drawCircle(W - 26f - i * 46f, 32f, 17f, paint)
+        // HP bar
+        val barW = 200f
+        val barH = 22f
+        val barX = W - barW - 20f
+        val barY = 14f
+        val ratio = playerHp.toFloat() / cfg.playerHp.toFloat()
+        val barColor = when {
+            ratio > 0.6f -> Color.rgb(60, 200, 60)
+            ratio > 0.3f -> Color.rgb(230, 180, 0)
+            else         -> Color.rgb(220, 40, 40)
         }
+        // Background
+        paint.color = Color.argb(180, 30, 30, 30)
+        canvas.drawRoundRect(barX, barY, barX + barW, barY + barH, 8f, 8f, paint)
+        // Filled portion
+        paint.color = barColor
+        canvas.drawRoundRect(barX, barY, barX + barW * ratio, barY + barH, 8f, 8f, paint)
+        // Border
+        paint.color = Color.argb(200, 255, 255, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        canvas.drawRoundRect(barX, barY, barX + barW, barY + barH, 8f, 8f, paint)
+        paint.style = Paint.Style.FILL
+        paint.strokeWidth = 1f
+        // Label
+        paint.textSize = H * 0.035f
+        paint.textAlign = Paint.Align.RIGHT
+        paint.color = Color.WHITE
+        canvas.drawText("$playerHp / ${cfg.playerHp}", barX - 10f, barY + barH - 3f, paint)
 
         // Difficulty label (bottom right)
         val labels = arrayOf("EASY", "NORMAL", "HARD", "INSANE")
